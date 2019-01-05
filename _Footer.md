@@ -113,7 +113,17 @@ AutoConfigurationImportSelector.AutoConfigurationEntry getAutoConfigurationEntry
 > 那么从哪里扫描到这些自动配置类的？<br>
 SpringFactoriesLoader.loadFactoryNames(EnableAutoConfiguration.class, classLoader)里面的loadSpringFactories从这个路径下面"META-INF/spring.factories"拿到Properties从Properties里面拿到factoryClassName，也就是EnableAutoConfiguration制定的值。
 例如：autoconfigure jar包下面的META-INF/spring.factories文件下面的EnableAutoConfiguration属性就是我们导入的自动配置类，自动配置类就生效了。<br>
-J2EE的整题整合解决方案和自动配置都在org\springframework\boot\spring-boot-autoconfigure\2.1.1.RELEASE\spring-boot-autoconfigure-2.1.1.RELEASE.jar!\org\springframework\boot\autoconfigure下面。如果希望实现自己的配置随着学习的深入也可以在这里面进行修改。
+J2EE的整题整合解决方案和自动配置都在org\springframework\boot\spring-boot-autoconfigure\2.1.1.RELEASE\spring-boot-autoconfigure-2.1.1.RELEASE.jar!\org\springframework\boot\autoconfigure下面。如果希望实现自己的配置随着学习的深入也可以在这里面进行修改。<br>
+
+**五. 配置文件**
+1. spring boot使用的两种配置文件<br>
+.application.propertie<br>
+.application.yml<br>
+2.作用<br>
+修改spring boot自动配置的默认值
+
+
+application.propertie可以配置server.port=8081来配置端口使得tomcat的端口进行改变
 
 
 
