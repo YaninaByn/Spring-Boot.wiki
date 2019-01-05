@@ -104,6 +104,7 @@ public @interface EnableAutoConfiguration {
 ```
 @Import spring的底层注解，给容器导入些组件，导入的组件由后面的类指定。导入的组件点进类有个registerBeanDefinitions里面的new AutoConfigurationPackages.PackageImport(metadata)).getPackageName()得到将主配置类（@SpringBootApplication标注的类）的所在包及下面所有子包所有组件扫描到spring容器中,所以我们的@Controller才能被扫描进去.<br>
 > 如果我们换包了，放到其它包下面，将会得到404<br>
+
 **5. @Import({AutoConfigurationImportSelector.class})**
 给容器导入组件？<br>
 AutoConfigurationImportSelector.class: 导入哪些组件的选择器；
@@ -111,6 +112,9 @@ AutoConfigurationImportSelector.class: 导入哪些组件的选择器；
 AutoConfigurationImportSelector.AutoConfigurationEntry getAutoConfigurationEntry里面的configurations最终的作用会给容器中导入非常多的自动配置类（xxxAutoConfiguration）;就是需要给容器中导入这个场景所需要的所有组件，配配置好这些组件；有了自动配置类，免去了我们手动编写配置注入功能组件等工作。<br>
 > 那么从哪里扫描到这些自动配置类的？<br>
 SpringFactoriesLoader.loadFactoryNames(EnableAutoConfiguration.class, classLoader)里面的loadSpringFactories从这个路径下面"META-INF/spring.factories"拿到Properties从Properties里面拿到factoryClassName，也就是EnableAutoConfiguration制定的值。
-例如：autoconfigure jar包下面的META-INF/spring.factories文件下面的EnableAutoConfiguration属性就是我们导入的自动配置类，自动配置类就生效了。
+例如：autoconfigure jar包下面的META-INF/spring.factories文件下面的EnableAutoConfiguration属性就是我们导入的自动配置类，自动配置类就生效了。<br>
+J2EE的整题整合解决方案和自动配置都在org\springframework\boot\spring-boot-autoconfigure\2.1.1.RELEASE\spring-boot-autoconfigure-2.1.1.RELEASE.jar!\org\springframework\boot\autoconfigure下面。如果希望实现自己的配置随着学习的深入也可以在这里面进行修改。
+
+
 
 
