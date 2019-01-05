@@ -44,7 +44,8 @@ Intelij右边的Maven Projects->Lifecycle->package java -jar demo-0.0.1-SNAPSHOT
         </parent>
 ```
 写jar包导入的依赖默认是不需要写版本的，没有包含在里面的需要自己写版本号。<br>
-2. 父项目只是版本仲裁，那么我们的jar包是由谁导进来的呢？
+2. 启动器<br>
+父项目只是版本仲裁，那么我们的jar包是由谁导进来的呢？
 ```java
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -52,9 +53,7 @@ Intelij右边的Maven Projects->Lifecycle->package java -jar demo-0.0.1-SNAPSHOT
         </dependency>
 ```
 没有写版本号因为springboot给我们版本仲裁。spring-boot-starter也叫场景启动器，点进去发现<dependencies>里面帮我们导入了web项目正常运行所依赖的组件starter/tomcat/webmvc。Spring Boot将所有的的功能场景抽取出来，做成一个个的starters（启动器），只需要在项目里面引入这些starter相关场景的依赖都会导入进来。
-## 四：注解
-1. @SpringBootApplication <br>
-> 来标注一个主程序类， 说明这是个spring boot应用；<br>
+## 四：主程序类，主入口
 ```java
 @SpringBootApplication
 public class DemoApplication {
@@ -65,5 +64,53 @@ public class DemoApplication {
 
 }
 ```
-2. 
+**1. @SpringBootApplication：** 来标注一个主程序类， 说明这个类是主配置类，说明这是个spring boot应用；<br>
+@SpringBootApplicatio组合注解.
+```java
+@Target({ElementType.TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+@Inherited
+@SpringBootConfiguration
+@EnableAutoConfiguration
+@ComponentScan(
+    excludeFilters = {@Filter(
+    type = FilterType.CUSTOM,
+    classes = {TypeExcludeFilter.class}
+), @Filter(
+    type = FilterType.CUSTOM,
+    classes = {AutoConfigurationExcludeFilter.class}
+)}
+)
+public @interface SpringBootApplication {
+```
+@**2. SpringBootConfiguration**: spring配置类；
+标注在某个类上面，表示这是一个spring boot的配置类<br>
+      @**Configuration**：配置类上标注这个注解；配置类----配置文件，配置类点进去其实就是一个组件@Component，所以说配置类也是容器中的一个组件。<br>
+> (怎样让springboot知道这个类是配置类，加@SpringBootConfiguration和@Configuration都可以，区别只是一个是spring boot定义的一个是是spring定义的)<br>
+
+**3. @EnableAutoConfiguration**:开启自动配置功能<br>
+是什么意思呢？我们整个spring boot里面没有做任何配置，整个项目也就启动起来了，整个应用也能用了，包扫描这个包也能扫描进去了.<br>
+以前我们需要自动配置的东西，spring boot帮我们自动配置，@EnableAutoConfiguration告诉springboot开启自动配置功能，这样自动配置才能生效。<br>
+@EnableAutoConfiguration原理(组合注解)<br>
+```java
+@AutoConfigurationPackage
+@Import({AutoConfigurationImportSelector.class})
+public @interface EnableAutoConfiguration {
+```
+**4.@AutoConfigurationPackage**：自动配置包<br>
+```java
+@Import({Registrar.class})
+```
+@Import spring的底层注解，给容器导入些组件，导入的组件由后面的类指定。导入的组件点进类有个registerBeanDefinitions里面的new AutoConfigurationPackages.PackageImport(metadata)).getPackageName()得到将主配置类（@SpringBootApplication标注的类）的所在包及下面所有子包所有组件扫描到spring容器中,所以我们的@Controller才能被扫描进去.<br>
+> 如果我们换包了，放到其它包下面，将会得到404<br>
+**5. @Import({AutoConfigurationImportSelector.class})**
+给容器导入组件？<br>
+AutoConfigurationImportSelector.class: 导入哪些组件的选择器；
+将所有需要导入的组件以全类名的方式返回；这些组件就会被添加到容器中；<br>
+AutoConfigurationImportSelector.AutoConfigurationEntry getAutoConfigurationEntry里面的configurations最终的作用会给容器中导入非常多的自动配置类（xxxAutoConfiguration）;就是需要给容器中导入这个场景所需要的所有组件，配配置好这些组件；有了自动配置类，免去了我们手动编写配置注入功能组件等工作。<br>
+> 那么从哪里扫描到这些自动配置类的？<br>
+SpringFactoriesLoader.loadFactoryNames(EnableAutoConfiguration.class, classLoader)里面的loadSpringFactories从这个路径下面"META-INF/spring.factories"拿到Properties从Properties里面拿到factoryClassName，也就是EnableAutoConfiguration制定的值。
+例如：autoconfigure jar包下面的META-INF/spring.factories文件下面的EnableAutoConfiguration属性就是我们导入的自动配置类，自动配置类就生效了。
+
 
