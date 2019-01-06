@@ -166,7 +166,142 @@ port和path就是同一级的属性，**值kV之间一定要有空格,是一个�
 friends: (lastName: zhangsan,age: 18)
 ```
 .数组（List Set）;<br>
+> 用 - 值表示数组中的元素<br>
+```yml
+pets:
+ - cat
+ - dog
+ - pig
+```
+行内写法<br>
+```yml
+pets: [cat,dog,pig]
+```
+**YML配置文件的注入**<br>
+```yml
+server:
+    port:8001
 
+person:
+    lastName: zhangsan
+    age: 18
+    boss: false
+    birth: 2017/12/12
+    maps: {k1: v1,k2: v2}
+    lists:
+     - lisi
+     - wangwu
+    dog:
+        name: 小狗
+        age: 2
+```
+将配置文件中的每一个属性值映射到这个组件中。加**@ConfigurationProperties(prefix = "person")**作用告诉的Spring Boot将本类中的所有属性和配置文件中相关的配置进行绑定，@ConfigurationProperties默认从全局配置文件中获取值，**prefix =**配置文件中的哪个下面的所有属性进行映射；@ConfigurationProperties这个组件要起作用必须要把这个组件加到容器中，容器才能提供@ConfigurationProperties的功能所以加@Component注解。
+```java
+@Component
+@ConfigurationProperties(prefix = "person")
+public class Person {
+    private String lastName;
+    private Integer age;
+    private Boolean boss;
+    private Date birth;
+    private Map<String, Object> maps;
+    private List<Object> lists;
+    private Dog dog;
+```
+Test:
+```java
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class SpringbootApplicationTests {
+```
+**@SpringBootTest**: 这个一个spring boot的单元测试<br>
+**@RunWith**： 单元测试用spring的驱动器跑而不是原来的Junit<br>
+```java
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class SpringbootApplicationTests {
+	@Autowired
+	Person person;
 
+	@Test
+	public void contextLoads() {
+		System.out.println(person);
+	}
+}
+```
+**XML配置文件的注入**<br>
+```xml
+person.lastName=zhangsan
+person.age=18
+person.birth=2017/12/12
+person.boss=false
+person.maps.k1=v1
+person.maps.k2=v2
+person.list=a,b,c
+person.dog.name=小狗
+person.dog.age=15
+```
+运行Test结果没问题但是出现乱码情况<br>
+需要在IJ里面的settings->File Encodings里面的编码改成UTF-8并且勾选后面的check box<br>
+**另一种注解配置方式 @Value() ** <br>
+@Value(): spring底层注解，类似于：
+```xml
+     <bean class="Person">
+         <property name="lastName" value="value/${key}/#{SpEL}"></property>
+     </bean>
+```
+配置中的value="${key}/#{SpEL}的作用和@Value()是一样的。${key}是从环境变量,配置文件中获取值;#{SpEL}spring表达式语言 <br>
+```java
+@Component
+//@ConfigurationProperties(prefix = "person")
+public class Person {
+    /**
+     * <bean class="Person">
+     *     <property name="lastName" value="value/${key}/#{SpEL}"></property>
+     * </bean>
+     *
+     */
+    @Value("${person.lastName}")
+    private String lastName;
+    @Value("#{11*2}")
+    private Integer age;
+    @Value("true")
+    private Boolean boss;
+    private Date birth;
+    private Map<String, Object> maps;
+    private List<Object> lists;
+    private Dog dog;* 
+```
+**@ConfigurationProperties和@value区别**
+@ConfigurationProperties可以批量绑定；但是支持松散语法绑定(lastName/last-name)；支持JSP303数据校验;支持一些复杂类型的封装(Map等)
+```java
+@Component
+@ConfigurationProperties(prefix = "person")
+@Validated
+public class Person {
+    @Email
+    private String lastName;
+```
+@Validated @Email要求lastName写法必须是一个合法的电子邮件地址<br>
+@value支持SpEL语言；不支持一些复杂类型的封装
+```java
+@Value("${person.maps}")
+```
+什么时候用@ConfigurationProperties或者@value？<br>
+如果说我们只是在某个业务逻辑中需要获取一下配置文件中的某项值，使用@value
+```java
+@RestController
+public class ValueController {
+    @Value("${person.lastName}")
+    private String name;
 
-
+    @RequestMapping("/sayHello")
+    @ResponseBody
+    public String sayHello() {
+        return "hello" + name;
+    }
+}
+```
+如果说我们专门编写了一个javaBean来和配置文件进行映射，我们就使用@ConfigurationProperties<br>
+## 六：
+** @PropertySource(value = {"classpath:person.properties"})**
