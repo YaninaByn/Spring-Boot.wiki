@@ -116,14 +116,56 @@ SpringFactoriesLoader.loadFactoryNames(EnableAutoConfiguration.class, classLoade
 J2EE的整题整合解决方案和自动配置都在org\springframework\boot\spring-boot-autoconfigure\2.1.1.RELEASE\spring-boot-autoconfigure-2.1.1.RELEASE.jar!\org\springframework\boot\autoconfigure下面。如果希望实现自己的配置随着学习的深入也可以在这里面进行修改。<br>
 
 **五. 配置文件**
-1. spring boot使用的两种配置文件<br>
+**1. spring boot使用的两种默认的全局配置文件<br>**
 .application.propertie<br>
 .application.yml<br>
-2.作用<br>
+**2. 作用<br>**
 修改spring boot自动配置的默认值
 
+1)application.propertie可以配置server.port=8081来配置端口使得tomcat的端口进行改变<br>
+2)**yml/yaml**:以数据为中心, 比json. xml等更适合做配置文件
+```xml
+server:
+    port: 8001
+```
+**XML**
+```xml
+<server>
+    <port>8001</port>
+</server>
+```
+大量的数据都浪费在标签上面<br>
+**3. YML语法<br>**
+1)基本语法<br>
+K:(空格)V：表示一对键值对(空格必须有)；<br>
+如果有层级关系以空格缩进来控制层级关系：只要是左对齐的一列数据，都是同一层级的（几个空格没有都可以）;<br>
+```yml
+server:
+    port: 8001
+    path: /hello
+```
+port和path就是同一级的属性，**值kV之间一定要有空格,是一个将空格玩到极致的语法**<br>
+属性和值的大小写也是敏感的的；<br>
+2)值的写法<br>
+.字面量：普通的值（数字，字符串，布尔）<br>
+> K: V；字面值直接写<br>
+     字符串默认不用加上单引号或者双引号。如果要加那么有特殊的意义。<br>
+     双引号：不用转义字符串里面的特殊字符；name: "zhangsan \n lisi" 输出： zhangsan 换行 lisi<br>
+     单引号：会转义特殊字符，特殊字符最终只是一个普通的字符串数据进行输出。name: "zhangsan \n lisi" 输出：zhangsan \n lisi<br>
 
-application.propertie可以配置server.port=8081来配置端口使得tomcat的端口进行改变
+.对象 Map（属性和值）(键值对)；<br>
+      K: V；<br>
+       对象还是K: V的方式
+```yml
+       friends：
+            lastName: zhangsan
+            age: 20
+```
+行内写法：
+```yml
+friends: (lastName: zhangsan,age: 18)
+```
+.数组（List Set）;<br>
 
 
 
