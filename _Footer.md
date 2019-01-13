@@ -386,4 +386,47 @@ spring boot也可以从以下位置加载配置: 优先级从高到底：高优�
 --server.port=8087
 ```
 ### 九：自动配置原理<br>
-[官方文档](https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#common-application-properties)
+哪些属性可以在application-properties/yml里面指定?<br>
+[官方文档](https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#common-application-properties)<br>
+自动配置原理
+1. SpringBoot启动的时候加载配置类，开启了自动配置功能@EnableAutoConfiguration<br>
+1. 以HttpEncodingAutoConfiguration(Http编码自动配置)为例<br>
+```java
+@Configuration//表示这是一个配置类，类似于以前写的配置文件一样，也可以给容器中添加组件
+@EnableConfigurationProperties({HttpProperties.class})//启动指定类HttpProperties的ConfigurationProperties功能
+@ConditionalOnWebApplication(//spring底层@Conditional注解，根据不同的条件，如果满足指定的条件里面的整个配置类里面的配置才会生效；判断当前应用是不是web应用
+    type = Type.SERVLET
+)
+@ConditionalOnClass({CharacterEncodingFilter.class})//判断当前项目中有没有CharacterEncodingFilter这个类，CharacterEncodingFilter：springMVC里面解决乱码过滤器
+@ConditionalOnProperty(//判断配置文件里面有没有某个配置spring.http.encoding
+    prefix = "spring.http.encoding",
+    value = {"enabled"},
+    matchIfMissing = true
+)
+public class HttpEncodingAutoConfiguration {
+    private final Encoding properties;
+   //已经和springBoot的配置文件映射了
+    public HttpEncodingAutoConfiguration(HttpProperties properties) {
+        this.properties = properties.getEncoding();
+    }
+    @Bean//给配置文件里面添加组件，这个组件的某些值需要从properties里面拿
+    @ConditionalOnMissingBean
+    public CharacterEncodingFilter characterEncodingFilter() {
+        OrderedCharacterEncodingFilter filter = new OrderedCharacterEncodingFilter();
+        filter.setEncoding(this.properties.getCharset().name());
+        filter.setForceRequestEncoding(this.properties.shouldForce(org.springframework.boot.autoconfigure.http.HttpProperties.Encoding.Type.REQUEST));
+        filter.setForceResponseEncoding(this.properties.shouldForce(org.springframework.boot.autoconfigure.http.HttpProperties.Encoding.Type.RESPONSE));
+        return filter;
+    }
+
+```
+判断当前不同的的田间判断，决定这个配置类是不是生效？
+
+1. 所有的配置文件中能配置的属性都是xxxProperties类中封装；配置文件能配置什么就可以参照某个功能对应的这个属性类
+```java
+
+@ConfigurationProperties(//从配置文件中获取指定文件的值和bean的属性进行绑定
+    prefix = "spring.http"
+)
+public class HttpProperties {
+```
