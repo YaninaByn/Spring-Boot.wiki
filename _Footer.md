@@ -1,5 +1,5 @@
 ## 一: 简介
- [Spring Boot](//spring.io/projects/spring-boot#learn)来简化Spring应用开发，约定大于配置，去繁从简，just run就能创建一个独立的，产品级别的应用。<br>
+ [Spring Boot](//spring.io/projects/spring-boot#learn)是用来简化Spring应用开发，约定大于配置，去繁从简，just run就能创建一个独立的，产品级别的应用。<br>
 
 **背景：**
   J2EE笨重的开发，繁多的配置，低下的开发效率，复杂的部署流程，第三方技术集成难度大。（创建一个spring应用，比如要做一个三大框架的整合spring， springMVC，MyBatis创建应用，导一堆jar包或者用maven导入一大堆的依赖，之后写一大堆的配置文件，写完之后测试开发业务逻辑，无论是开发还是部署，测试打war包在服务器上面配置好服务器环境将war包放入）<br>
