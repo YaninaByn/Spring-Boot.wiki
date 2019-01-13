@@ -304,4 +304,79 @@ public class ValueController {
 ```
 如果说我们专门编写了一个javaBean来和配置文件进行映射，我们就使用@ConfigurationProperties<br>
 ## 六：
-** @PropertySource(value = {"classpath:person.properties"})**
+** @PropertySource(value = {"classpath:person.properties"})**: 加载指定的配置文件<br>
+**@ImportResource**: 导入Spring的配置文件，让配置文件里面的内容生效;<br>
+不编写配置文件：<br>
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.2.xsd">
+
+    <bean id="helloService" class="com.augmentum.springboot.service.HelloService" />
+</beans>
+```
+
+SpringBoot推荐给容器中添加组件的方式：全注解方式<br>
+1. 配置类 **** Spring配置文件<br>
+1. 使用@Bean给容器中添加组件<br>
+```java
+@Configuration
+public class MyAppService {
+
+    @Bean
+    public HelloService helloService() {
+        System.out.println("Add a Component");
+        return new HelloService();
+    }
+}
+```
+### 七：配置文件占位符<br>
+1. 随机数<br>
+${random.uuid}, ${random.int}
+2. 占位符获取之前配置的值，如果没有可以使用：指定默认值<br>
+```xml
+person.lastName=zhangsan${random.uuid}
+person.age=${random.int}
+person.birth=2017/12/12
+person.boss=false
+person.maps.k1=v1
+person.maps.k2=v2
+person.list=a,b,c
+person.dog.name=${person.hello:hello}小狗
+person.dog.age=15
+```
+### 八：Profile<br>
+1. 多Profile文件<br>
+我们在主配置文件编写的时候，文件名可以是application-{profile}.properties/yml<br>
+默认使用application.properties的配置，
+2. YML的多文档块方式<br>
+```yml
+server:
+    port: 8001
+spring:
+    profiles:
+        active: dev
+---
+server:
+    port: 8002
+spring:
+    profiles: dev
+---
+server:
+    port: 8004
+spring:
+    profiles: prod
+```
+3. 激活指定的profile<br>
+1. 在配置文件中指定spring.profiles.active=dev
+2. 命令行方式激活：<br>
+```xml
+    --spring.profile.active=dev
+```
+启动时在intellij里面Edit Configuration -> Program arguments配置--spring.profiles.active=prod<br>
+或者在打成jar包启动jar包的时候命令行的方式java - jar xxxxxx ---spring.profiles.active=prod<br>
+3.虚拟机参数：<br>
+在Itellij里面VM options: -Dspring-profiles-active=dev<br>
+### 八: 外部配置的加载顺序<br>
+[官方文档](https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#boot-features-external-config)
