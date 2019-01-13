@@ -379,4 +379,11 @@ spring:
 3.虚拟机参数：<br>
 在Itellij里面VM options: -Dspring-profiles-active=dev<br>
 ### 八: 外部配置的加载顺序<br>
+spring boot也可以从以下位置加载配置: 优先级从高到底：高优先级的配置覆盖低优先级的配置，所有的配置会形成互补.<br>
 [官方文档](https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#boot-features-external-config)
+1. 命令行<br>
+```xml
+--server.port=8087
+```
+### 九：自动配置原理<br>
+[官方文档](https://docs.spring.io/spring-boot/docs/2.1.2.RELEASE/reference/htmlsingle/#common-application-properties)
