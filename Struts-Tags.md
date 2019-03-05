@@ -90,4 +90,12 @@ If a textfield is passed the value attribute "ca", the framework will look for a
 1. All non-String attribute types are not parsed, but evaluated directly as an expression
 
 1. The exception to rule #2 is that if the non-String attribute uses the escape notion “%{}”, the notation is ignored as redundant, and the content evaluated.<br>
-**4.value stack**
+### 4.value stack
+Root / value stack − All your action variables are stored here<br/>
+**The ValueStack in Struts 2**
+1. Step 1. Client send the request to server.
+1. Step 2. Struts configuration file map to specific action class.
+1. Step 3. Action class has business service class to operate business logic and return result data to the action class and action class set this data to self member variables.
+1. Step 4. After setting result to member variable it send to the JSP to view.
+1. Step 5. JSP using the some TAGS to display result.
+1. Step 6. JSP prepare the response as HTML and return to client.
