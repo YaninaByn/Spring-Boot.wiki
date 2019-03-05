@@ -1,4 +1,5 @@
-[Structs Tag syntax](https://struts.apache.org/tag-developers/tag-syntax.html)
+[Structs Tag syntax](https://struts.apache.org/tag-developers/tag-syntax.html)<br/>
+[OGNL](https://struts.apache.org/tag-developers/ognl.html#collections-maps-lists-sets)
 
 ###  1. No special characters need to be specified
 **Getting Started**<br/>
