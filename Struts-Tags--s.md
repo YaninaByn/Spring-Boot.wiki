@@ -1,1 +1,0 @@
-https://struts.apache.org/tag-developers/struts-tags.html
