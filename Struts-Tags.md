@@ -65,5 +65,28 @@ Assuming there’s a parameter with the name myContextParam in our context.<br/>
 ```html
 <s:property value="%{#myContextParam}" />
 ```
-### 3. Special characters %{} need to be specified<br>
-**Just represents an expression**
+### 3. Special characters %{} need to be specified <br>
+**Just represents an expression**<br/>
+
+```html
+<s:select key="state.label" name="state" multiple="%{true}"/>
+```
+**Probably wrong!** <br/>
+```html
+<s:textfield key="state.label" name="state" value="ca"/>
+```
+If a textfield is passed the value attribute "ca", the framework will look for a property named getCa. Generally, this is not what we mean. What we mean to do is pass a literal String. In the expression language, literals are placed within quotes.<br/>
+
+**Passing a literal value the right way** <br/>
+```html
+<s:textfield key="state.label" name="state" value="%{'ca'}" />
+```
+[Another approach would be to use the idiom value="'ca'", but, in this case, using the expression notation is recommended.](https://struts.apache.org/tag-developers/tag-syntax.html)<br/>
+**Boiled down, the tag attributes are evaluated using three rules.**<br>
+
+1. All String attribute types are parsed for the “%{ … }” notation.
+
+1. All non-String attribute types are not parsed, but evaluated directly as an expression
+
+1. The exception to rule #2 is that if the non-String attribute uses the escape notion “%{}”, the notation is ignored as redundant, and the content evaluated.<br>
+**4.value stack**
