@@ -1,0 +1,1 @@
+https://github.com/camille0912/mysql/wiki/create-procedure
