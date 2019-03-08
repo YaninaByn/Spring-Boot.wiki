@@ -93,6 +93,7 @@ If a textfield is passed the value attribute "ca", the framework will look for a
 1. The exception to rule #2 is that if the non-String attribute uses the escape notion “%{}”, the notation is ignored as redundant, and the content evaluated.<br>
 ### 4.value stack
 Root / value stack − All your action variables are stored here<br/>
+### 5. [Objects of OGNL](https://blog.csdn.net/canot/article/details/51107856)
 **The ValueStack in Struts 2**
 1. Step 1. Client send the request to server.
 1. Step 2. Struts configuration file map to specific action class.
