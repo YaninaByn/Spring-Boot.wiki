@@ -1,7 +1,8 @@
 [Structs Tag syntax](https://struts.apache.org/tag-developers/tag-syntax.html)<br/>
 [OGNL](https://struts.apache.org/tag-developers/ognl.html#collections-maps-lists-sets)
 
-###  1. No special characters need to be specified
+###  1. No special characters are required
+
 **Getting Started**<br/>
 Because JSP support occurs through the Dispatcher Result, which is the default result type, you don’t need to specify the type attribute when configuring struts.xml:<br>
 
