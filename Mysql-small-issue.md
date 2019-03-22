@@ -12,5 +12,18 @@ select 3, 7, 'yaninadual' from dual where not exists (select * from student wher
 insert into Apple (id, kinds, price) select (:id, :kinds, :price) from dual where (select :price + coalesce(sum(price), 0) < select money from farmer)
 ```
 sum()函数返回的值可能是null，如果是null将变成空操作<br/>
-### 3. Performance issue.
+### 3. 聚合函数
+**1.** 在mysql 5.6环境下**除了count(*)为特例**（不忽略null值）外，其余聚集函数确实是忽略null值<br/>
+```sql
+select avg(field_name) from apple -- 10 null 20 -> result 15.0000
+```
+count(*) don't ignore null
+```sql
+select count(*) from apple -- 10 null 20 -> result 3
+```
+count(field_name) ignore null
+```sql
+select count(field_name) from apple -- 10 null 20 -> result 2
+```
+### 4. Performance issue.
 **1. limit 1**: If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. 
