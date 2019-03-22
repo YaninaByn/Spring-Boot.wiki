@@ -1,0 +1,14 @@
+### 1. dual table.(对常量进行操作)
+```sql
+select 3, 7, 'yaninadual' where not exists (select * from student where id= 7); -- 14:18:16	select 3, 7, 'yaninadual' where not exists (select * from student where id= 7)	Error Code: 1064. You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'where not exists (select * from student where id= 7)' at line 1	0.016 sec
+```
+Change to 
+```sql
+select 3, 7, 'yaninadual' from dual where not exists (select * from student where id= 7);
+```
+### 2. coalesce() function(对操作中的可能为null的值赋值)
+`null和任何值操作都是null，不会识别，所以要避免为null的情况`
+```sql
+insert into Apple (id, kinds, price) select (:id, :kinds, :price) from dual where (select :price + coalesce(sum(price), 0) < select money from farmer)
+```
+sum()函数返回的值可能是null，如果是null将变成空操作<br/>
