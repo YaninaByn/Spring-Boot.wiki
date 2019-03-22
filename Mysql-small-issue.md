@@ -12,3 +12,5 @@ select 3, 7, 'yaninadual' from dual where not exists (select * from student wher
 insert into Apple (id, kinds, price) select (:id, :kinds, :price) from dual where (select :price + coalesce(sum(price), 0) < select money from farmer)
 ```
 sum()函数返回的值可能是null，如果是null将变成空操作<br/>
+### 3. Performance issue.
+**1. limit 1**: If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. 
