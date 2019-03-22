@@ -25,5 +25,13 @@ count(field_name) ignore null
 ```sql
 select count(field_name) from apple -- 10 null 20 -> result 2
 ```
+**2.** Return value<br/>
+```sql
+count() --0
+AVG() --null
+MAX() --null
+MIN() --null
+SUM() --null
+```
 ### 4. Performance issue.
 **1. limit 1**: If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. 
