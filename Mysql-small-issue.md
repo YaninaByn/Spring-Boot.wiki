@@ -34,4 +34,23 @@ MIN() --null
 SUM() --null
 ```
 ### 4. Performance issue.
-**1. limit 1**: If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. 
+**1. limit 1**: <br/>
+If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. <br/>
+
+**2. DDL** 语句.
+```sql
+If exist (SELECT * FROM information_schema.columns WHERE table_schema=schema() AND table_name='stud' AND column_name='location' )
+alter table stud drop column location;
+end if
+
+If exist (SELECT * FROM information_schema.columns WHERE table_schema=schema() AND table_name='stud' AND column_name='website' )
+alter table stud drop column website;
+end if
+```
+如果表比较大，分开修改表结构时间加倍，同时改表结构花费时间少
+```sql
+If exist (SELECT * FROM information_schema.columns WHERE table_schema=schema() AND table_name='stud' AND (column_name='location' and column_name='website'))
+alter table stud drop column location, drop column website;
+end if
+```
+`DDL语句不能实现回滚，DDL 语句是默认提交的，无法再回滚了，所以没必要开事物`
