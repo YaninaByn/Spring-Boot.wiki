@@ -33,6 +33,24 @@ MAX() --null
 MIN() --null
 SUM() --null
 ```
+### 5. GROUP_CONCAT
+默认长度1024
+```sql
+mysql> select @@group_concat_max_len;
++------------------------+
+| @@group_concat_max_len |
++------------------------+
+|                   1024 |
++------------------------+
+1 row in set (0.00 sec)
+
+```
+解决方法：在DB里面改设置,但是需要重启Mysql服务, SET GLOBAL group_concat_max_len = -1不设置限制长度<br/>
+`如果是生产环境下，不能擅自重启MySQL服务，则可以通过语句设置group_concat的作用范围，只在一个session下面起作用，如：`
+```sql
+SET GLOBAL group_concat_max_len = 102400;
+SET SESSION group_concat_max_len = 102400;
+```
 ### 4. Performance issue.
 **1. limit 1**: <br/>
 If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. <br/>
