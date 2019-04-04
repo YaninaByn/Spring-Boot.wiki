@@ -51,7 +51,20 @@ mysql> select @@group_concat_max_len;
 SET GLOBAL group_concat_max_len = 102400;
 SET SESSION group_concat_max_len = 102400;
 ```
-### 4. Performance issue.
+`利用@row_number的方法解决这个问题`
+```mysql
+select *from (
+    SELECT @row_number:=CASE WHEN @db_names=app_id THEN @row_number+1 ELSE 1 END AS row_number,@db_names:=app_id AS db_names
+    FROM master_order 
+    CROSS JOIN (SELECT @row_number := 0, @db_names := '') var_init
+    ORDER BY app_id 
+) as temp
+where row_number = 1;
+```
+https://stackoverflow.com/questions/25912548/mysql-select-statement-from-multiple-statement#
+### 6. explan / show warnings <br/>
+https://dev.mysql.com/doc/refman/5.7/en/explain-extended.html
+### 7. Performance issue.
 **1. limit 1**: <br/>
 If you can make sure selete * from where fk_id = ? will return one column you will add limit 1 will promote your sql's performance, because if found the first data will return and stop query. <br/>
 
