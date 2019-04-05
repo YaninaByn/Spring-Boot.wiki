@@ -71,6 +71,24 @@ Redis和memcache区别<br/>
 9. smove p1 p2 member                        将member从p1里面移动到P2里面
 10. srem key member[member]                  将member从指定key中移走
 ```
+**5. Sort Set 排序集合类型** <br/>
+* 和Set一样sort set也是String类型的集合
+* 不同的是每一个元素都会关联一个权值
+* 根据权值可以有序的获取集合里面的元素<br/>
+`应用场景：获取最火的热门帖子的点击量前3的帖子：select * from message order by backnum limit 5`(上亿条信息都要受影响，加索引浪费资源)
+```redis
+1.zadd key score member                        添加元素到集合，如果元素在集合存在则更新score的值
+2.zrevrange key start end                      按照权值由高到低进行排列，获得元素值的信息
+3.zrange key start end                         按照权值由低到高进行排列，获得元素值的信息
+4.zremrangebyrank min max                      删除集合中排名在指定范围的元素，权值由小到大进行排序
+5.zrank key member                             返回下标，按照权值由小到大的排序， member是值
+6.zrevrank key member                          返回下标，按照权值由大到小的顺序就行排列
+7.zcard key                                    计算集合里面集合的数目
+8.zscord key element                           返回指定值的权值
+9.zrem key member                              删除指定值的数据
+10.zincrby key incr member                     按照增量是incr的值去增长指定值的权值的值                      
+```
+`关于重复元素：set 没有/sort set没有/list链表 有`
 
 
 
