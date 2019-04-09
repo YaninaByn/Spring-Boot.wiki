@@ -112,6 +112,6 @@ appendfsync no  //根据服务性能考虑
 ```redis
 ./redis-cli bgrewirteaof
 ```
-
-
+三.redis 主从服务器
+slaveof ip
 
