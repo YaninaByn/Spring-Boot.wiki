@@ -89,6 +89,29 @@ Redis和memcache区别<br/>
 10.zincrby key incr member                     按照增量是incr的值去增长指定值的权值的值                      
 ```
 `关于重复元素：set 没有/sort set没有/list链表 有`
+### 二. 持久化
+1.snap shotting(快照持久化)<br/>
+默认开启，一次性将所有数据进行备份，如果数据量大不适合频繁进行该持久化操作<br/>
+```redis
+save 900 1  //900秒超过1Key被修改(增删改)，开启快照保存
+save 300 10
+save 60  10000
+bgsave(手动持久化)
+```
+2. append only file (AOF持久化)<br/>
+`本质把用户的每一个写指令都备份到文件中，还原数据时执行指令`
+默认不开启，一旦开启会清空redis内部的数据，所以如果想开启，要在刚开始时就开启.<br/>
+aof追究持久化频率
+```redis
+appendfsync always  //服务器一直监听，性能最低
+appendfsync everysec //性能和持久化持中考虑
+appendfsync no  //根据服务性能考虑
+```
+2.1给aof配份文件appendonly.aof做优化压缩处理<br/> 
+`之前10个incr num将备份十次，但是10个incr num等于一个set num 10`
+```redis
+./redis-cli bgrewirteaof
+```
 
 
 
