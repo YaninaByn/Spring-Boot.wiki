@@ -24,5 +24,45 @@ Linux: 默认路径：/var/lib/mysql<br/>
 * myi文件<br/>
 存放表索引<br/>
 ### 二：索引优化
-**1. 性能下降sql慢** <br/>
+**1. 性能下降sql慢(执行时间长，等待时间长)** <br/>
+* 查询语句写的烂
+* 索引失效(单值.复值)
+* 关联查询太多join(设计缺陷或不得已)
+* 服务器调优及各个参数设置(缓冲.线程数等)<br/>
+**2.常见通用的join查询**
+* SQL执行顺序<br/>
+手写：
+```sql
+select distinct 
+    <select_list>
+from
+    <left_table><join_type>
+join <right_table> on <join_condition>
+where
+    <where_condition>
+group by
+    <group_by_list>
+having
+    <having_condition>
+order by
+    <order_by_condition>
+limit <limit_number>
+```
+机读：<br/>
+```sql
+from <left_table>
+on <join_condition><join_type> 
+join <right_table>
+where <where_condition>
+group by <group_by_list>
+having <having_condition>
+select
+distinct <select_list>
+order_by <order_by_condition>
+limit <limit_number>
+```
+
+
+
+
 
