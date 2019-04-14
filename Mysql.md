@@ -1,1 +1,28 @@
 https://github.com/camille0912/mysql/wiki/create-procedure
+
+### 一：配置文件
+**1. 如何配置** <br/>
+windows: my.ini文件<br/>
+Linux: /etc/my.cnf文件<br/>
+**2. 配置内容** <br/>
+* 二进制日志log-bin<br/>
+`log-bin=D:/schoolProjrct/document/mysql-5.7.21-winx64/data/mysqlbin`<br/>
+主要作用：主从复制<br/>
+* 错误日志log-error<br/>
+默认是关闭的，记录严重的警告和错误信息，每次启动和关闭的详细信息等<br/>
+`log-err=D:/schoolProjrct/document/mysql-5.7.21-winx64/data/mysqlerr`<br/>
+* 查询日志log<br/>
+默认是关闭，记录查询的sql语句（慢查询日志假设只要查询超过5s就属于），如果开启会降低mysql的整体性能，=因为记录日志也需要消耗系统的性能<br/>
+**3. 数据文件** <br/>
+* 路径 <br/>
+windows: D:/schoolProjrct/document/mysql-5.7.21-winx64/data<br/>
+Linux: 默认路径：/var/lib/mysql<br/>
+* frm文件<br/>
+存放表结构， 导出建表语句等<br/>
+* myd文件<br/>
+存放表数据<br/>
+* myi文件<br/>
+存放表索引<br/>
+### 二：索引优化
+**1. 性能下降sql慢** <br/>
+
