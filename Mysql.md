@@ -13,6 +13,7 @@ Linux: /etc/my.cnf文件<br/>
 `log-err=D:/schoolProjrct/document/mysql-5.7.21-winx64/data/mysqlerr`<br/>
 * 查询日志log<br/>
 默认是关闭，记录查询的sql语句（慢查询日志假设只要查询超过5s就属于），如果开启会降低mysql的整体性能，=因为记录日志也需要消耗系统的性能<br/>
+
 **3. 数据文件** <br/>
 * 路径 <br/>
 windows: D:/schoolProjrct/document/mysql-5.7.21-winx64/data<br/>
@@ -75,6 +76,7 @@ limit <limit_number>
 * 索引也是一张表，该表保存了主键与索引字段，并指向实体表的记录，所以索引也占用空间
 * 提高了查询速度，但是降低了更新表的速度，如insert，update，delete
 * 索引只是提高效率的一个因素，如果你的mysql有大量的数据量的表，就需要花时间研究建立做优秀的索引，或优化查询<br/>
+
 **4. 索引的分类** <br/>
 
 
