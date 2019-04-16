@@ -90,7 +90,7 @@ Redis和memcache区别<br/>
 9.zrem key member                              删除指定值的数据
 10.zincrby key incr member                     按照增量是incr的值去增长指定值的权值的值                      
 ```
-`关于重复元素：set 没有/sort set没有/list链表 有`
+`<color=:red关于重复元素：set 没有/sort set没有/list链表 有`
 ### 二. 持久化
 1.snap shotting(快照持久化)<br/>
 默认开启，一次性将所有数据进行备份，如果数据量大不适合频繁进行该持久化操作<br/>
