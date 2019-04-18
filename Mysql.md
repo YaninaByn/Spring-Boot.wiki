@@ -1,5 +1,5 @@
-https://github.com/camille0912/mysql/wiki/create-procedure
-
+https://github.com/camille0912/mysql/wiki/create-procedure<br/>
+[一：配置文件](#%E4%B8%80%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6)
 ### 一：配置文件
 **1. 如何配置** <br/>
 windows: my.ini文件<br/>
