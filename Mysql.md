@@ -118,6 +118,18 @@ limit <limit_number>
 `表之间的引用`<br/>
 `每张表有多少行被优化器查询`<br/>
 **2.各个字段的作用**<br/>
-* id:selectch查询的序列号，表示查询中执行select字句或者操作表的顺序,三种顺序
+* id:selectch查询的序列号，表示查询中执行select字句或者操作表的顺序,三种顺序<br/>
 `id相同，执行顺序从上至下`
-
+`id不相同，越大的越先执行`
+`id不同又不同`<br/>
+* select_type<br/>
+`simple简单的select查询，不包含子查询或者union`
+`primary查询中若包含任何复杂子部分，最外层查询则被标记为primary即为最后加载的`
+`subquery在select或者where列表包含的子查询`
+`derived在from列表包含子查询被标记为derived(衍生)，mysql会递归执行这些子查询，把结果放在临时表里面`
+`union若第二个select出现在union之后，则被标记为union；若union包含在from子句的子查询中，外层select将被标记为derived`
+`union result从union表获取结果的select`<br/>
+* type<br/>
+**从最好到最差system->const->eq_ref->ref->range->index->all一般达到range最好ref**<br/>
+`system表只有一行记录（等于系统表），这是const类型的特例，平时不会出现，这个可以忽略不计`
+`const表示通过索引一次就能找到，const用于比较primary或者unique索引，因为只匹配一行数据，所以如将主键至于where列表中，mysql就能将查询转换为一个常量，`
