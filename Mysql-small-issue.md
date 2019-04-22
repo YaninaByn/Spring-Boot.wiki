@@ -84,4 +84,22 @@ If exist (SELECT * FROM information_schema.columns WHERE table_schema=schema() A
 alter table stud drop column location, drop column website;
 end if
 ```
-`DDL语句不能实现回滚，DDL 语句是默认提交的，无法再回滚了，所以没必要开事物`
+`DDL语句不能实现回滚，DDL 语句是默认提交的，无法再回滚了，所以没必要开事物`<br/>
+1、脏读：一个事务可以读取另一个尚未提交事务的修改数据。<br/>
+2、不可重复读：在同一个事务中,不同时间查询到的数据不一样. 数据可能被update/delete <br/>
+3、幻读：在同一事务中，同一查询多次进行时候，由于其他插入操作（insert）的事务提交，导致每次返回不同的结果集。<br/>
+小结：不可重复读的和幻读很容易混淆，不可重复读侧重于修改，幻读侧重于新增<br/>
+https://blog.csdn.net/zhongyangjian/article/details/51968675?utm_source=blogxgwz9<br/>
+读操作可以分成两类：快照读 (snapshot read)与当前读 (current read)
+
+快照读：普通的select语句<br/>
+当前读：
+```mysql
+select * from table where ? lock in share mode; 
+select * from table where ? for update; 
+insert into table values (…); 
+update table set ? where ?; 
+delete from table where ?;
+``` 
+对于当前读，只有第一条是加共享锁 其他都是排他锁。<br/>
+https://blog.csdn.net/zhongyangjian/article/details/51968675?utm_source=blogxgwz9<br/>
