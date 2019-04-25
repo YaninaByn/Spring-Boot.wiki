@@ -154,10 +154,10 @@ select * from student where left(name) = 'student'
 ```sql
 select id,classId from student s where s.name = 'name' and s.age>10 order by classId limit 1
 ```
-**4. 尽量使用覆盖索引（只访问索引的查询（索引列和查询列），减少select*的使用，但使用了也能用上索引extra：using where只查询索引列extra：using where，using index）**
-**5. mysql在使用不等于（！=或者<>）的时候无法使用索引会导致索引失效**
-**6. is null和is not null也无法使用索引（一般要有默认值，不要没有就是null）**
-**7. like以通配符开头的（'%abc...'）mysql索引失效变成全表扫描但是'abc%'可以.**
+**4. 尽量使用覆盖索引（只访问索引的查询（索引列和查询列），减少select*的使用，但使用了也能用上索引extra：using where只查询索引列extra：using where，using index）**<br/>
+**5. mysql在使用不等于（！=或者<>）的时候无法使用索引会导致索引失效**<br/>
+**6. is null和is not null也无法使用索引（一般要有默认值，不要没有就是null）**<br/>
+**7. like以通配符开头的（'%abc...'）mysql索引失效变成全表扫描但是'abc%'可以.**<br/>
 `%like加右边`<br/>
 `解决'%abc..%索引失效问题？用覆盖索引建的索引和查的字段必须至少不多，多一个就失效，建一个index_name_age'`
 ```mysql
@@ -166,3 +166,9 @@ select id，name from student where name like '%name%'//没建索引前不生效
 select id，name,age from student where name like '%name%'//没建索引前不生效，建完索引之后生效
 select id，name,age,email from student where name like '%name%'//没建索引前不生效，建完索引之后也不生效
 ```
+**8.字符串不加单引号索引失效**
+```mysql
+select * from student name = '2000':
+select * from student name = 2000 //mysql在底层自动帮我们做了隐式的数据类型转换，违背第二条
+```
+**9. 少用or,用它来连接时也导致索引失效**
