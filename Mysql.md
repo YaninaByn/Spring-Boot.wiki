@@ -137,3 +137,9 @@ limit <limit_number>
 `ref非唯一性索引扫描，匹配某个单独值的所有行(人员表，部门表部门查找程序员`<br/>
 `range只检索给定范围的行，使用一个索引选择行，key列显示了是用那个索引，一般就是在where语句中的between/</>/in等查询，这种范围扫描索引比全表扫描要好，因为它只需要起始于索引的某一个点，不要全表扫描`<br/>
 `index Full Index Scan和all的区别index只遍历索引树，这通常比All快，因为索引文件通常比数据文件小（也就是说虽然fullindex和all都是读全表，但是all从硬盘里面读，但是index是从索引里面读）`
+### 五：索引优化
+**1. 单表** <br/>
+```sql
+select id,classId from student s where s.name = 'name' and s.age>10 order by classId limit 1
+```
+`分析第一步explain之后发现type:All,key:null,extra:using filesort,所以先建索引，分析索引.覆盖索引name，age，classId但是s.age有范围，导致索引失效，所以删除索引name，age，classId，建索引name，classId索引`
