@@ -143,3 +143,26 @@ limit <limit_number>
 select id,classId from student s where s.name = 'name' and s.age>10 order by classId limit 1
 ```
 `分析第一步explain之后发现type:All,key:null,extra:using filesort,所以先建索引，分析索引.覆盖索引name，age，classId但是s.age有范围，导致索引失效，所以删除索引name，age，classId，建索引name，classId索引`
+### 六：索引失效
+**1.全值匹配我最爱**
+`最佳左前缀法则：带头大哥不能缺，中间兄弟不能断（否则只有前面的生效）`
+**2.不在索引列上面做任何操作（计算.函数.(自动or手动)类型转换），会导致索引失效转向全表扫描。**
+```mysql
+select * from student where left(name) = 'student'
+```
+**3.存储引擎不能使用索引中范围条件右边的列，范围之后全失效age也会用到着重去排序**
+```sql
+select id,classId from student s where s.name = 'name' and s.age>10 order by classId limit 1
+```
+**4. 尽量使用覆盖索引（只访问索引的查询（索引列和查询列），减少select*的使用，但使用了也能用上索引extra：using where只查询索引列extra：using where，using index）**
+**5. mysql在使用不等于（！=或者<>）的时候无法使用索引会导致索引失效**
+**6. is null和is not null也无法使用索引（一般要有默认值，不要没有就是null）**
+**7. like以通配符开头的（'%abc...'）mysql索引失效变成全表扫描但是'abc%'可以.**
+`%like加右边`<br/>
+`解决'%abc..%索引失效问题？用覆盖索引建的索引和查的字段必须至少不多，多一个就失效，建一个index_name_age'`
+```mysql
+select id from student where name like '%name%'//没建索引前不生效，建完索引之后生效
+select id，name from student where name like '%name%'//没建索引前不生效，建完索引之后生效
+select id，name,age from student where name like '%name%'//没建索引前不生效，建完索引之后生效
+select id，name,age,email from student where name like '%name%'//没建索引前不生效，建完索引之后也不生效
+```
