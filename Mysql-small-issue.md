@@ -103,3 +103,19 @@ delete from table where ?;
 ``` 
 对于当前读，只有第一条是加共享锁 其他都是排他锁。<br/>
 https://blog.csdn.net/zhongyangjian/article/details/51968675?utm_source=blogxgwz9<br/>
+### 8. 分页优化
+数据量大的时候进行表的copy.
+. 建trigger，用repeatable(主要用到的是锁表，如果不锁表会造成？)，如果发生变化的数据还没有插入，正好不是锁表的语句里面的，这时候不做任何操作之后会整体的copy最新数据，如果正在copy锁表里面的这时候等待copy完成之后trigger
+. copy数据，一般copy数据
+```mysql
+INSERT INTO student1(ID,NAME) ( SELECT ID,NAME FROM student ORDER BY ID LIMIT i,2000);
+SET i = i + 2000;
+```
+但是这样会出现两个问题
+1.copy过程进行的越久速度越慢<br/>
+2.如果删除了前面的数据就会丢数据(用主键进行排序，不要用整行数据进行排序，如果这个id是自增长的，如果是uuid也可以)<br/>
+```mysql
+INSERT INTO student1(ID,NAME) (select * from student where id>= 
+(select id from student order by id limit 2000000,1) order by id limit 2000);
+```
+`问题：如果正在插入数据，trigger怎么知道你是在插入数据，自增长的好判断，如果是uuid怎么判断，可不可以等待本次锁表结束之后进行trigger，看一下trigger的实现原理，看一下等待的原理`
