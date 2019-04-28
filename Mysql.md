@@ -144,9 +144,9 @@ select id,classId from student s where s.name = 'name' and s.age>10 order by cla
 ```
 `分析第一步explain之后发现type:All,key:null,extra:using filesort,所以先建索引，分析索引.覆盖索引name，age，classId但是s.age有范围，导致索引失效，所以删除索引name，age，classId，建索引name，classId索引`
 ### 六：索引失效
-**1.全值匹配我最爱**
-`最佳左前缀法则：带头大哥不能缺，中间兄弟不能断（否则只有前面的生效）`
-**2.不在索引列上面做任何操作（计算.函数.(自动or手动)类型转换），会导致索引失效转向全表扫描。**
+**1.全值匹配我最爱**<br/>
+`最佳左前缀法则：带头大哥不能缺，中间兄弟不能断（否则只有前面的生效）`<br/>
+**2.不在索引列上面做任何操作（计算.函数.(自动or手动)类型转换），会导致索引失效转向全表扫描。**<br/>
 ```mysql
 select * from student where left(name) = 'student'
 ```
@@ -172,3 +172,42 @@ select * from student name = '2000':
 select * from student name = 2000 //mysql在底层自动帮我们做了隐式的数据类型转换，违背第二条
 ```
 **9. 少用or,用它来连接时也导致索引失效**
+
+七.
+1.小表驱动大表，小的数据集驱动大的数据集
+```mysql
+//RBO原理
+select * from A where id in (select id from B)
+```
+等价于：
+```java
+for select id from B
+    for select * from A where A.id = B.id
+```
+当B表的数据集必须小于A表的数据集的时候用in优于exists
+```mysql
+select * from A exists (select 1 from B where B.id = A.id)
+```
+等价于
+```java
+for select * from A
+    for select * from B where B.id = A.id
+```
+当A表的数据集小于B表的数据集，用exists优于in
+`AB表的id建索引`
+2. order by关键字优化<br/>
+* order by子句，尽量使用用index方式排序，避免filesort方式排序<br/>
+```sql
+select * from student where age > 20 order by age //good 用上索引index_age_birth
+select * from student where age > 20 order by age,birth //good 用上索引index_age_birth,查找一楼二楼，排序一楼二楼
+select * from student where age > 20 order by birth //filesort 用上索引index_age_birth,查找一楼二楼，排序二楼
+select * from student where age > 20 order by birth,age //filesort 用上索引index_age_birth,查找一楼二楼，排序二楼一楼
+select * from student order by birth //filesort 用上索引index_age_birth
+select * from student where birth > '2016-01-28 00:00:00' order by birth //filesort 用上索引index_age_birth,查找一楼二楼，排序二楼
+select * from student where birth > '2016-01-28 00:00:00' order by age//good用上索引index_age_birth
+select * from student order by age ASC, birth DESC//filesort 用上索引index_age_birth order by 默认升序 一升一降 一楼二楼升，降落没用到，产生内部排序
+```
+`mysql支持两种方式的排序，filesort和index，index效率高，它指mysql扫描索引本身完成排序，filesort方式效率较低`<br/>
+`order by满足两种情况，会使用index方式排序：
+1.order by语句使用索引最左前列
+2.使用where子句与order by子句条件组合满足最左前列`
