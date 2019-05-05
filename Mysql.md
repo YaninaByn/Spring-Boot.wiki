@@ -211,3 +211,39 @@ select * from student order by age ASC, birth DESC//filesort 用上索引index_a
 `order by满足两种情况，会使用index方式排序：
 1.order by语句使用索引最左前列
 2.使用where子句与order by子句条件组合满足最左前列`
+* 如果不在索引列上，filesort有两种算法:mysql启动双路排序和单路排序<br/>
+1.双路排序<br/>
+mysql 4.1之前双路排序，字面意思是**两次**扫描磁盘，最终得到数据，读取行指针和order by列，对他们进行排序，然后扫描已经排好的列表，按照列表中的值重新从列表中读取对应的数据输出。（两次I/O非常耗时，出现改进算法）<br/>
+2.单路排序<br/>
+从磁盘上读取查询需要的所有列，按照order by列在buffer对它们进行排序，然后扫描排序后的列表进行输出，它的效率更快一些，避免了第二次读取数据，并且把随机I/O变成了顺序IO，但是它会使用更多的空间，因为它把每一行都保存在内存中了<br/>
+`单路排序出现的问题sort_buffer(一次取太多sort_buffer太小造成多次IO)`<br/>
+**优化策略** <br/>
+* 尽量不要用select * <br/>
+* 增大sort_buffer_size的值<br/>
+* 增大max_length_for_sort_data的值<br/>
+**总结**<br/>
+* mysql两种排序方式：文件排序或扫描有序索引排序<br/>
+* mysql能为排序与查询使用相同的索引<br/>
+* KEYa_b_c(a,b,c)<br/>
+`order by能使用索引最左前缀`<br/>
+- order by a<br/>
+- order by a,b<br/>
+- order by a,b,c<br/>
+- order by a DESC,b DESC, c DESC (同升同降)<br/>
+* 如果where使用索引的最左前缀定义为常量，则order by能使用索引<br/>
+- where a = const order by b,c<br/>
+- where a = const and b = const order by c<br/>
+- where a = const and b > const order by b,c<br/>
+**不能使用索引** <br/>
+- order by a ASC, b DESC, c DESC 排序不一致 <br/>
+- where b=const order by b,c 丢失a索引<br/>
+- where a=const order by c 丢失b索引<br/>
+- where a=const order by a,d d不是索引的一部分<br/>
+- where a in (...) order by b,c 对于排序来说a大哥是范围失效
+
+
+
+
+
+
+
