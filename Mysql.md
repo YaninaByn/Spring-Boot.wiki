@@ -173,8 +173,8 @@ select * from student name = 2000 //mysql在底层自动帮我们做了隐式的
 ```
 **9. 少用or,用它来连接时也导致索引失效**
 
-七.
-1.小表驱动大表，小的数据集驱动大的数据集
+### 七. 优化<br/>
+1.小表驱动大表，小的数据集驱动大的数据集<br/>
 ```mysql
 //RBO原理
 select * from A where id in (select id from B)
@@ -240,6 +240,24 @@ mysql 4.1之前双路排序，字面意思是**两次**扫描磁盘，最终得�
 - where a=const order by c 丢失b索引<br/>
 - where a=const order by a,d d不是索引的一部分<br/>
 - where a in (...) order by b,c 对于排序来说a大哥是范围失效
+**3. group by**<br/>
+* group by 实质是先排序后进行分组，遵循索引建的最佳左前缀<br/>
+* 当无法使用索引列，增大max_length_for_sort_data参数的设置+ 增大sort_buffer_size参数的设置<br/>
+* where高于having，能写在where限定的条件就不要用having限定了<br/>
+**4. 慢查询日志** <br/>
+* 记录在mysql中响应时间的语句，long_query_time的值sql语句，默认10s, 默认没有开启，如果不调优不建议启动，对性能影响，将日志记录写入文件<br/>
+* 查询
+```mysql
+show variables like '%show_query_log%'
+```
+* 开启<br/>
+```
+set global show_query_log = 1;//只对当前数据库_生效，如果mysql重启后则失效，如果永久生效，就必须配置my.cnf
+                              //slow_query_log=1
+                              //slow_query_log_file=/var/lib/mysql/host_name-slow.log
+show variables like 'long_query_time%'//可以使用命令也可以在my.cnf参数里面修改，正好等于不会被记录，大于会被记录
+set global long_query_time = 3//设置查询了不起作用，需要重新连接或者开一个新会话才能看到
+```
 
 
 
