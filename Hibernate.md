@@ -42,3 +42,10 @@ session.createSQLQuery("select id,name,age from person_inf").addEntity(Person
 `
 2.游离态/持久态  回写 没有ORM不能save
 3.left join 驱动表的概念（静态数据分析，没有分析就不会执行）
+**3. .createSQLQuery .createNativeQuery**<br/>
+不要使用createSQLQuery虽然没有废弃，但是createSQLQuery底层就是new的createNativeQuery<br/>
+**4.DetachedCriteria criteria.setResultTransformer/纯sql的setResultTransformer()**<br/>
+DetachedCriteria criteria.setResultTransformer还存在这个方法，但是纯sql的setResultTransformer()已经淘汰，解决方法就是
+```java
+.unwrap(NativeQueryImpl.class).setResultTransformer(Transformers.aliasToBean(UserJob.class))
+```
