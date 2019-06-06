@@ -7,9 +7,12 @@ getElementById("6") √<br/>
 1. $element.parent();<br/>
 
 ### 二：css
+
+```css
 .css1.css2 {}
 .css1 {
     &.css2{}
 }
 .css1 .css2 {}
 .css1, .css2 {}
+```
