@@ -14,5 +14,5 @@ getElementById("6") √<br/>
     &.css2{}
 }
 .css1 .css2 {}
-.css1, .css2 {}
+.css1, .css2 {} //1和2都有这个css
 ```
