@@ -1,3 +1,4 @@
+https://segmentfault.com/a/1190000012346333?utm_source=tag-newest
 ## 一: 简介
  [Spring Boot](//spring.io/projects/spring-boot)是用来简化Spring应用开发，约定大于配置，去繁从简，just run就能创建一个独立的，产品级别的应用。<br>
 
